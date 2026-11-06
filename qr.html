@@ -477,7 +477,7 @@ if (data.review && data.review.trim() !== "") {
 
 if (data.instapay && data.instapay.trim() !== "") {
     const el = document.getElementById("instapay");
-    el.href = "https://ipn.eg/" + data.instapay.trim();
+    el.href = data.instapay.trim();
     el.style.display = "flex";
 }
 
