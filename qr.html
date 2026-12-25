@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>QR Profile</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Tajawal:wght@400;700&family=Changa:wght@400;700&family=Almarai:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* إخفاء الصفحة مؤقتاً في البداية لمنع ظهور أي ومض قبل التحويل المباشر */
+body{
+opacity: 0;
+transition: opacity 0.2s;
+background:url("assets/background.jpg") center center/cover no-repeat;
+background-attachment:fixed;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+font-family:Tahoma,sans-serif;
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+.card{
+width:100%;
+max-width:500px;
+text-align:center;
+}
+
+/* غلاف الصورة العلويه */
+.cover-image {
+width: 100%;
+height: 190px;
+border-radius: 18px;
+margin-bottom: 0;
+overflow: hidden;
+position: relative;
+background: url("assets/background.jpg") center center/cover;
+box-shadow: 0 6px 15px rgba(0,0,0,.25);
+}
+
+.cover-image img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+}
+
+/* إطار اللوجو */
+.logo-container{
+width: 210px;
+height: 210px;
+border-radius: 50%;
+margin: 14px auto;
+overflow: hidden;
+position: relative;
+padding: 2px;
+background: #ffffff url("assets/card-bg.jpg") center center/cover;
+box-shadow: 0 6px 15px rgba(0,0,0,.30);
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.logo-inner{
+width: 100%;
+height: 100%;
+border-radius: 50%;
+background: #ffffff;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 0;
+overflow: hidden;
+}
+
+/* لو فيه غلاف: ٣٥٪ من اللوجو على الغلاف والباقي تحته */
+.card.has-cover .logo-container{
+margin-top: -73px;
+}
+
+.card.has-logo #name{
+margin-top: 6px;
+}
+
+.logo-container img{
+width: 100%;
+height: 100%;
+object-fit: cover;
+position: relative;
+z-index: 2;
+display: block;
+}
+
+#name{
+color:#fff;
+margin-top: 18px;
+font-size:34px;
+margin-bottom:5px;
+text-shadow:0 2px 8px rgba(0,0,0,.5);
+}
+
+#description{
+color:#fff;
+font-size:18px;
+margin-bottom:30px;
+text-shadow:0 2px 8px rgba(0,0,0,.5);
+}
+
+.btn{
+display:flex;
+align-items:center;
+justify-content:center;
+padding:18px 20px;
+margin-bottom:15px;
+border-radius:18px;
+text-decoration:none;
+color:#111;
+font-size:20px;
+font-weight:bold;
+position:relative;
+overflow:hidden;
+background:url("assets/card-bg.jpg");
+background-size:cover;
+background-position:center;
+box-shadow:0 6px 15px rgba(0,0,0,.25);
+cursor:pointer;
+}
+
+.btn::before{
+content:"";
+position:absolute;
+inset:0;
+background:var(--btn-tint, rgba(255,255,255,.75));
+}
+
+/* وضع اللون: ضبابية خلف الزر (بتشتغل بس مع الكلاس ده) */
+.btn.glass-bg{
+backdrop-filter:blur(var(--btn-blur, 12px));
+-webkit-backdrop-filter:blur(var(--btn-blur, 12px));
+}
+
+.btn span{
+position:relative;
+z-index:2;
+}
+
+.btn img{
+position:absolute;
+right:20px;
+z-index:2;
+}
+
+.custom-icon{
+width:38px;
+height:38px;
+object-fit:contain;
+}
+
+/* أيقونة حفظ جهة الاتصال: مقاس متوسط أكبر شوية */
+#saveContact .custom-icon{
+width:44px;
+height:44px;
+object-fit:cover;
+border-radius:10px;
+}
+
+/* رسالة حالة تحميل الكتالوج (بتظهر بس لو الملف مش موجود أو الاتصال فشل) */
+.catalog-status{
+display:none;
+margin-top:10px;
+color:#ffe0e0;
+font-size:13px;
+font-weight:bold;
+text-align:center;
+text-shadow:0 2px 5px rgba(0,0,0,.5);
+}
+
+.footer{
+margin-top:20px;
+color:#fff;
+font-size:15px;
+font-weight:bold;
+text-shadow:0 2px 5px rgba(0,0,0,.5);
+}
+
+/* عداد فتح الكارت: نوتش صغيرة تحت الوصف */
+.views-count{
+display:none;
+width:fit-content;
+margin:-16px auto 16px;
+padding:3px 11px;
+border-radius:999px;
+background:rgba(255,255,255,.18);
+color:#fff;
+font-size:12px;
+font-weight:bold;
+align-items:center;
+gap:5px;
+text-shadow:0 1px 3px rgba(0,0,0,.45);
+}
+.views-count.on{display:flex;}
+.views-eye{display:flex;align-items:center;opacity:.9;}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="card">
+
+<!-- غلاف الصورة العلوي -->
+<div id="coverWrapper" class="cover-image" style="display:none;">
+    <img id="coverImage">
+</div>
+
+<!-- برواز اللوجو -->
+<div id="logoWrapper" class="logo-container" style="display:none;">
+    <div class="logo-inner"><img id="logo"></div>
+</div>
+
+<h1 id="name"></h1>
+
+<p id="description"></p>
+
+<!-- عداد فتح الكارت: عين صغيرة + الرقم تحت الوصف -->
+<div id="viewsCount" class="views-count">
+<span id="viewsNumber">0</span>
+<span class="views-eye" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+</span>
+</div>
+
+<!-- 💾 حفظ جهة الاتصال -->
+<a id="saveContact" class="btn" style="display:none;">
+<img src="assets/save-contact.png" class="custom-icon">
+<span>حفظ جهة الاتصال</span>
+</a>
+
+<!-- 📞 زر الاتصال المباشر -->
+<a id="phone" class="btn" style="display:none;">
+<img src="assets/call.png" class="custom-icon">
+<span>Call me</span>
+</a>
+
+<!-- واتساب -->
+<a id="whatsapp" class="btn" target="_blank" style="display:none;">
+<img src="assets/whatsapp.png" class="custom-icon">
+<span>WhatsApp</span>
+</a>
+
+<!-- تليجرام -->
+<a id="telegram" class="btn" target="_blank" style="display:none;">
+<img src="assets/telegram.png" class="custom-icon">
+<span>Telegram</span>
+</a>
+
+<!-- مسنجر -->
+<a id="messenger" class="btn" target="_blank" style="display:none;">
+<img src="assets/messenger.png" class="custom-icon">
+<span>Messenger</span>
+</a>
+
+<!-- فيسبوك -->
+<a id="facebook" class="btn" target="_blank" style="display:none;">
+<img src="assets/facebook.png" class="custom-icon">
+<span>Facebook</span>
+</a>
+
+<!-- انستجرام -->
+<a id="instagram" class="btn" target="_blank" style="display:none;">
+<img src="assets/instagram.png" class="custom-icon">
+<span>Instagram</span>
+</a>
+
+<!-- تيك توك -->
+<a id="tiktok" class="btn" target="_blank" style="display:none;">
+<img src="assets/tiktok.png" class="custom-icon">
+<span>TikTok</span>
+</a>
+
+<!-- سناب شات -->
+<a id="snapchat" class="btn" target="_blank" style="display:none;">
+<img src="assets/snapchat.png" class="custom-icon">
+<span>Snapchat</span>
+</a>
+
+<!-- بنترست -->
+<a id="pinterest" class="btn" target="_blank" style="display:none;">
+<img src="assets/pinterest.png" class="custom-icon">
+<span>Pinterest</span>
+</a>
+
+<!-- يوتيوب -->
+<a id="youtube" class="btn" target="_blank" style="display:none;">
+<img src="assets/youtube.png" class="custom-icon">
+<span>YouTube</span>
+</a>
+
+<!-- لينكد إن -->
+<a id="linkedin" class="btn" target="_blank" style="display:none;">
+<img src="assets/linkedin.png" class="custom-icon">
+<span>LinkedIn</span>
+</a>
+
+<!-- الموقع الإلكتروني -->
+<a id="website" class="btn" target="_blank" style="display:none;">
+<img src="assets/website.png" class="custom-icon">
+<span>Website</span>
+</a>
+
+<!-- الكتالوج -->
+<a id="catalog" class="btn" target="_blank" style="display:none;">
+<img src="assets/catalog.png" class="custom-icon">
+<span>Catalog</span>
+</a>
+<div id="catalogStatus" class="catalog-status"></div>
+
+<!-- الجيميل -->
+<a id="gmail" class="btn" target="_blank" style="display:none;">
+<img src="assets/gmail.png" class="custom-icon">
+<span>Email</span>
+</a>
+
+<!-- الموقع الجغرافي -->
+<a id="location" class="btn" target="_blank" style="display:none;">
+<img src="assets/location.png" class="custom-icon">
+<span>Location</span>
+</a>
+
+<!-- ⭐ زر المراجعات -->
+<a id="review" class="btn" target="_blank" style="display:none;">
+<img src="assets/review.png" class="custom-icon">
+<span>Review</span>
+</a>
+
+<!-- InstaPay -->
+<a id="instapay" class="btn" target="_blank" style="display:none;">
+<img src="assets/instapay.png" class="custom-icon">
+<span>InstaPay</span>
+</a>
+
+<!-- Vodafone Cash -->
+<a id="vodafonecash" class="btn" target="_blank" style="display:none;">
+<img src="assets/cash.png" class="custom-icon">
+<span>Cash</span>
+</a>
+
+<!-- Orange Cash -->
+<a id="orangecash" class="btn" target="_blank" style="display:none;">
+<img src="assets/orange.png" class="custom-icon">
+<span>Orange Cash</span>
+</a>
+
+<!-- Etisalat Cash -->
+<a id="etisalatcash" class="btn" target="_blank" style="display:none;">
+<img src="assets/etisalat.png" class="custom-icon">
+<span>Etisalat Cash</span>
+</a>
+
+<!-- WE Cash -->
+<a id="wecash" class="btn" target="_blank" style="display:none;">
+<img src="assets/we.png" class="custom-icon">
+<span>WE Cash</span>
+</a>
+
+<!-- نص الحقوق الديناميكي -->
+<div id="footerText" class="footer"></div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB2YTSo-sIhXUFMOlHV8AEVaduS9l1pwz8",
+  authDomain: "qr-system-b7326.firebaseapp.com",
+  databaseURL: "https://qr-system-b7326-default-rtdb.firebaseio.com",
+  projectId: "qr-system-b7326",
+  storageBucket: "qr-system-b7326.firebasestorage.app",
+  messagingSenderId: "316223189996",
+  appId: "1:316223189996:web:83895e0d6dc28ad99606c9",
+  measurementId: "G-RZLFVNXNV1"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+const preview = params.get("preview");
+
+let currentDesign = {};
+
+/* تحويل لون hex لـrgba بنسبة شفافية 0-100 */
+function hexToRgba(hex, percent) {
+    let h = String(hex == null ? "" : hex).trim().replace("#", "");
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    const n = parseInt(h, 16);
+    let a = Number(percent);
+    if (isNaN(a)) a = 35;
+    a = Math.max(0, Math.min(100, a)) / 100;
+    if (isNaN(n) || h.length !== 6) return "rgba(61,72,91," + a + ")";
+    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+}
+
+/* ===== فلتر اللينكات =====
+   بيسمح بس بـ http / https / tel / mailto / whatsapp،
+   وأي حاجة تانية بتترجع فاضية فما بيتعملش لينك. */
+function normalizeLink(value, mode) {
+    let v = String(value == null ? "" : value).trim();
+    if (!v) return "";
+
+    /* لينك ملصوق بصيغة ماركداون: [https://x](https://x) */
+    const md = v.match(/\]\(\s*(https?:\/\/[^\s)]+)\s*\)/i);
+    if (md) v = md[1];
+
+    if (mode === "tel") {
+        const num = v.replace(/[^\d+]/g, "");
+        return num.replace(/\D/g, "").length >= 6 ? "tel:" + num : "";
+    }
+    if (mode === "mailto") return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "mailto:" + v : "";
+    if (mode === "wa") {
+        const num = v.replace(/\D/g, "");
+        return num.length >= 8 ? "https://wa.me/" + num : "";
+    }
+
+    const m = v.match(/^([a-z][a-z0-9+.\-]*):/i);
+    if (m) return ["http", "https", "tel", "mailto", "whatsapp"].indexOf(m[1].toLowerCase()) > -1 ? v : "";
+    if (v.indexOf("//") === 0) return "https:" + v;
+    return /^(www\.)?[a-z0-9\-]+(\.[a-z0-9\-]+)+([\/?#]|$)/i.test(v) ? "https://" + v : "";
+}
+
+function setSafeLink(el, value, mode) {
+    if (!el) return false;
+    const url = normalizeLink(value, mode);
+    if (!url) { el.removeAttribute("href"); return false; }
+    el.href = url;
+    return true;
+}
+
+/* تطبيق التصميم على الصفحة */
+function applyDesign(design) {
+    currentDesign = design;
+
+    /* خلفية الصفحة */
+    if (design.backgroundType === "upload" && design.backgroundImage) {
+        document.body.style.backgroundImage = `url('${design.backgroundImage}')`;
+    } else {
+        document.body.style.backgroundImage = `url("assets/background.jpg")`;
+    }
+
+    /* الخطوط */
+    if (design.fontFamily) {
+        document.body.style.fontFamily = design.fontFamily;
+    }
+
+    /* لون النص: لون واحد لكل النصوص (الاسم، الوصف، الأزرار، الفوتر) */
+    const textColor = design.fontColor || design.buttonTextColor || "#ffffff";
+    document.getElementById("name").style.color = textColor;
+    document.getElementById("description").style.color = textColor;
+
+    /* عداد الفتح بياخد نفس لون النص (الرقم والعين)، وخلفية النوتش بتتظبط معاه */
+    const viewsEl = document.getElementById("viewsCount");
+    if (viewsEl) {
+        viewsEl.style.color = textColor;
+        const hx = String(textColor).replace("#", "");
+        let rr = 255, gg = 255, bb = 255;
+        if (hx.length === 6) {
+            rr = parseInt(hx.slice(0, 2), 16);
+            gg = parseInt(hx.slice(2, 4), 16);
+            bb = parseInt(hx.slice(4, 6), 16);
+        }
+        const lum = (0.299 * rr) + (0.587 * gg) + (0.114 * bb);
+        viewsEl.style.background = (lum > 150) ? "rgba(0,0,0,.08)" : "rgba(255,255,255,.18)";
+    }
+    const footerTextEl = document.getElementById("footerText");
+    if (footerTextEl) footerTextEl.style.color = textColor;
+
+    if (design.fontSize) {
+        document.getElementById("name").style.fontSize = design.fontSize + "px";
+        document.getElementById("description").style.fontSize = Math.max(14, parseInt(design.fontSize) - 6) + "px";
+    }
+
+    /* الأزرار */
+    const buttons = document.querySelectorAll(".btn");
+    buttons.forEach(btn => {
+        /* خلفية الزر */
+        if (design.buttonBgType === "upload" && design.buttonBgImage) {
+            btn.style.backgroundImage = `url('${design.buttonBgImage}')`;
+        } else if (design.buttonBgType === "color") {
+            btn.style.backgroundImage = "none";
+        } else {
+            btn.style.backgroundImage = `url("assets/card-bg.jpg")`;
+        }
+
+        /* لون خلفية الزر */
+        if (design.buttonBgType === "color") {
+            /* وضع اللون: لون + شفافية + ضبابية، والستارة البيضا بتتشال */
+            const op = design.buttonOpacity === undefined || design.buttonOpacity === null || design.buttonOpacity === "" ? 35 : design.buttonOpacity;
+            const bl = design.buttonBlur === undefined || design.buttonBlur === null || design.buttonBlur === "" ? 12 : design.buttonBlur;
+            btn.style.backgroundColor = hexToRgba(design.buttonBgColor || "#3d485b", op);
+            btn.classList.add("glass-bg");
+            btn.style.setProperty("--btn-blur", Number(bl) + "px");
+            btn.style.setProperty("--btn-tint", "transparent");
+        } else {
+            btn.classList.remove("glass-bg");
+            btn.style.removeProperty("--btn-blur");
+            btn.style.removeProperty("--btn-tint");
+            if (design.buttonBgColor) {
+                btn.style.backgroundColor = design.buttonBgColor;
+            }
+        }
+
+        /* درجة الحدة */
+        if (design.buttonRadius !== undefined) {
+            btn.style.borderRadius = design.buttonRadius + "px";
+        }
+
+        /* الظل */
+        if (design.buttonShadow !== undefined) {
+            btn.style.boxShadow = `0 ${design.buttonShadow}px ${design.buttonShadow * 2.5}px rgba(0,0,0,.25)`;
+        }
+
+        /* لون النص */
+        const span = btn.querySelector("span");
+        if (span) span.style.color = textColor;
+
+        /* لون الأيقونة */
+        if (design.iconColor) {
+            const icon = btn.querySelector(".custom-icon");
+            if (icon) {
+                icon.style.filter = `drop-shadow(0 0 0 ${design.iconColor})`;
+                icon.style.color = design.iconColor;
+            }
+        }
+
+        /* حجم الأيقونة */
+        const icon = btn.querySelector(".custom-icon");
+        if (icon) {
+            let iconSize = 38;
+            if (design.iconSize === "small") iconSize = 28;
+            if (design.iconSize === "large") iconSize = 48;
+            icon.style.width = iconSize + "px";
+            icon.style.height = iconSize + "px";
+        }
+
+        /* مكان الأيقونة */
+        if (design.iconPosition) {
+            const icon = btn.querySelector(".custom-icon");
+            if (icon) {
+                switch(design.iconPosition) {
+                    case "left":
+                        icon.style.right = "auto";
+                        icon.style.left = "20px";
+                        btn.style.flexDirection = "row-reverse";
+                        break;
+                    case "top":
+                        icon.style.position = "relative";
+                        icon.style.right = "auto";
+                        btn.style.flexDirection = "column-reverse";
+                        break;
+                    case "bottom":
+                        icon.style.position = "relative";
+                        icon.style.right = "auto";
+                        btn.style.flexDirection = "column";
+                        break;
+                    default: // right
+                        icon.style.right = "20px";
+                        btn.style.flexDirection = "row";
+                }
+            }
+        }
+    });
+
+    /* شكل الأيقونة */
+    const icons = document.querySelectorAll(".custom-icon");
+    icons.forEach(icon => {
+        let radius = "0";
+        if (design.iconShape === "rounded") radius = "8px";
+        if (design.iconShape === "circle") radius = "50%";
+        icon.style.borderRadius = radius;
+    });
+
+    /* اللوجو */
+    const logoImg = document.getElementById("logo");
+    const logoWrapper = document.getElementById("logoWrapper");
+    if (design.logoType === "upload" && design.logoImage) {
+        logoImg.src = design.logoImage;
+        logoWrapper.style.display = "flex";
+    } else if (design.logoType === "upload") {
+        logoWrapper.style.display = "none";
+    }
+
+    /* صورة الغلاف */
+    const coverImg = document.getElementById("coverImage");
+    const coverWrapper = document.getElementById("coverWrapper");
+    if (design.coverType === "upload" && design.coverImage) {
+        coverImg.src = design.coverImage;
+        coverWrapper.style.display = "block";
+    } else if (design.coverImage === "") {
+        coverWrapper.style.display = "none";
+    }
+
+    styleLogoRing(design);
+    syncMediaLayout();
+}
+
+/* إطار اللوجو بياخد نفس لون وخلفية الزراير */
+function styleLogoRing(design){
+    const ring = document.getElementById("logoWrapper");
+    if (!ring) return;
+
+    if (design.buttonBgType === "upload" && design.buttonBgImage) {
+        ring.style.backgroundImage = "url('" + design.buttonBgImage + "')";
+        ring.style.backgroundColor = "transparent";
+        ring.classList.remove("glass-bg");
+    } else if (design.buttonBgType === "color") {
+        const op = (design.buttonOpacity === undefined || design.buttonOpacity === null || design.buttonOpacity === "") ? 35 : design.buttonOpacity;
+        ring.style.backgroundImage = "none";
+        ring.style.backgroundColor = hexToRgba(design.buttonBgColor || "#3d485b", op);
+        ring.classList.remove("glass-bg");
+    } else {
+        ring.style.backgroundImage = "url('assets/card-bg.jpg')";
+        ring.style.backgroundColor = "transparent";
+        ring.classList.remove("glass-bg");
+    }
+}
+
+/* يظبط مكان اللوجو والغلاف حسب الموجود فعلاً */
+function syncMediaLayout(){
+    const card = document.querySelector(".card");
+    const cw = document.getElementById("coverWrapper");
+    const lw = document.getElementById("logoWrapper");
+    if (!card) return;
+    const coverOn = !!(cw && cw.style.display !== "none");
+    const logoOn = !!(lw && lw.style.display !== "none");
+    card.classList.toggle("has-cover", coverOn);
+    card.classList.toggle("has-logo", logoOn);
+}
+
+
+/* ===== الأزرار الإضافية ===== */
+function renderCustomButtons(list) {
+    const card = document.querySelector(".card");
+    const footer = document.getElementById("footerText");
+    if (!card || !footer) return;
+    if (!list || typeof list !== "object") return;
+
+    /* مكان الأزرار الإضافية: بعد زرار إنستجرام */
+    let insertAfter = document.getElementById("instagram") || footer;
+
+    Object.keys(list).sort().forEach(function (cid) {
+        const item = list[cid] || {};
+        const name = String(item.name == null ? "" : item.name).trim();
+        const url = normalizeLink(item.link);
+        if (!url) return; /* لينك مرفوض → الزر مش بيتضاف */
+
+        const a = document.createElement("a");
+        a.className = "btn";
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.href = url;
+
+        if (item.icon) {
+            const img = document.createElement("img");
+            img.className = "custom-icon";
+            img.src = item.icon;
+            img.alt = "";
+            a.appendChild(img);
+        }
+
+        const span = document.createElement("span");
+        span.textContent = name || url;
+        a.appendChild(span);
+
+        insertAfter.parentNode.insertBefore(a, insertAfter.nextSibling);
+        insertAfter = a;
+    });
+}
+
+/* استقبال التصميم من صفحة المعاينة */
+window.addEventListener("message", function(event) {
+    if (event.data.type === "applyDesign") {
+        applyDesign(event.data.design);
+    }
+});
+
+/* ===== حفظ جهة الاتصال (vCard) ===== */
+let cardData = null;
+
+function vcardEscape(v){
+    return String(v || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/\r?\n/g, "\\n")
+        .replace(/,/g, "\\,")
+        .replace(/;/g, "\\;");
+}
+
+function digitsOnly(v){
+    return String(v || "").replace(/[^0-9]/g, "");
+}
+
+function buildVCard(d){
+    const name = (d.name || "").trim() || "Contact";
+    const lines = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        "FN:" + vcardEscape(name),
+        "N:" + vcardEscape(name) + ";;;;",
+        "ORG:" + vcardEscape(name)
+    ];
+
+    if (d.phone) lines.push("TEL;TYPE=CELL:" + String(d.phone).replace(/\s/g, ""));
+
+    const wa = digitsOnly(d.whatsapp);
+    if (wa && wa !== digitsOnly(d.phone)) lines.push("TEL;TYPE=CELL:+" + wa);
+
+    const mail = d.gmail || d.email || "";
+    if (mail) lines.push("EMAIL;TYPE=INTERNET:" + String(mail).trim());
+
+    if (d.website) lines.push("URL:" + String(d.website).trim());
+    if (d.location) lines.push("ADR;TYPE=WORK:;;" + vcardEscape(d.location) + ";;;;");
+
+    lines.push("END:VCARD");
+    return lines.join("\r\n");
+}
+
+function saveContactFile(e){
+    if (e) e.preventDefault();
+    if (!cardData) return;
+
+    const blob = new Blob([buildVCard(cardData)], { type: "text/vcard;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const safe = (cardData.name || "contact").replace(/[\\\/:*?"<>|]/g, " ").trim() || "contact";
+
+    a.href = url;
+    a.download = safe + ".vcf";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+}
+
+/* ===== الكتالوج كملف PDF =====
+   الملف متخزن في catalogs/<code>/data كـData URL، وبيتقرا وقت الضغط بس. */
+let catalogFileMode = false;
+let catalogBusy = false;
+
+function dataUrlToBlobUrl(dataUrl) {
+    const str = String(dataUrl || "");
+    const comma = str.indexOf(",");
+    if (comma < 0) return "";
+    const meta = str.slice(0, comma);
+    const b64 = str.slice(comma + 1);
+    const m = meta.match(/data:([^;]+)/);
+    const mime = (m && m[1]) ? m[1] : "application/pdf";
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([bytes], { type: mime }));
+}
+
+function showCatalogStatus(msg) {
+    const el = document.getElementById("catalogStatus");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.style.display = msg ? "block" : "none";
+}
+
+function setCatalogLoading(on) {
+    const el = document.getElementById("catalog");
+    if (!el) return;
+    const label = el.querySelector("span");
+    if (label) label.textContent = on ? "جاري التحميل..." : "Catalog";
+    el.style.opacity = on ? "0.7" : "";
+    el.style.pointerEvents = on ? "none" : "";
+}
+
+function openCatalogFile(e) {
+    if (!catalogFileMode) return;      /* وضع الرابط: السلوك العادي */
+    e.preventDefault();
+    if (catalogBusy) return;
+    if (!id) return;
+
+    catalogBusy = true;
+    showCatalogStatus("");
+    setCatalogLoading(true);
+
+    /* نفتح التاب فوراً (وسط ضغطة المستخدم) عشان المتصفح ما يمنعوش */
+    const win = window.open("", "_blank");
+
+    db.ref("catalogs/" + id + "/data").once("value").then(function (snapshot) {
+        const dataUrl = snapshot.val();
+        if (!dataUrl) throw new Error("EMPTY");
+
+        const blobUrl = dataUrlToBlobUrl(dataUrl);
+        if (!blobUrl) throw new Error("EMPTY");
+
+        if (win) {
+            win.location.href = blobUrl;
+        } else {
+            showCatalogStatus("المتصفح منع فتح التاب. دوس على الزرار تاني.");
+        }
+        setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 60000);
+    }).catch(function (err) {
+        if (win) { try { win.close(); } catch (e) {} }
+        showCatalogStatus(err && err.message === "EMPTY"
+            ? "ملف الكتالوج مش موجود."
+            : "تعذر تحميل الكتالوج، جرب تاني.");
+    }).then(function () {
+        catalogBusy = false;
+        setCatalogLoading(false);
+    });
+}
+
+/* تحميل البيانات من Firebase */
+db.ref("customers/" + id).once("value")
+.then(function(snapshot){
+    const data = snapshot.val();
+
+    if(!data){
+        document.querySelector(".card").innerHTML =
+        "<h2 style='color:white'>العميل غير موجود</h2>";
+        document.body.style.opacity = "1";
+        return;
+    }
+
+    /* التوجيه المباشر لو موجود — في المعاينة وفي الزيارة العادية، عشان المعاينة توري اللي الزائر بيشوفه */
+    if (data.redirectUrl && data.redirectUrl.trim() !== "") {
+        const safeRedirect = normalizeLink(data.redirectUrl);
+        if (safeRedirect) { window.location.replace(safeRedirect); return; }
+    }
+
+    /* إظهار الصفحة */
+    document.body.style.opacity = "1";
+
+    /* عداد فتح الكارت: بيزيد واحد كل فتحة، وبيظهر تحت في الكارت (مش في المعاينة) */
+    if (id) {
+        const viewsEl = document.getElementById("viewsCount");
+        const showViews = function (n) {
+            if (!viewsEl) return;
+            const num = (n === null || n === undefined || isNaN(n)) ? 0 : n;
+            const numEl = document.getElementById("viewsNumber");
+            if (numEl) numEl.textContent = num;
+            viewsEl.classList.add("on");
+        };
+        if (!preview) {
+            db.ref("views/" + id).transaction(function (cur) {
+                return (cur || 0) + 1;
+            }).then(function (res) {
+                showViews(res && res.snapshot ? res.snapshot.val() : 0);
+            }).catch(function () {});
+        } else {
+            db.ref("views/" + id).once("value").then(function (snap) {
+                showViews(snap.val());
+            }).catch(function () {});
+        }
+    }
+
+    /* معالجة عرض إطار اللوجو */
+    const logoElem = document.getElementById("logo");
+    const logoWrapper = document.getElementById("logoWrapper");
+
+    if (data.logo && data.logo.trim() !== "") {
+        logoElem.src = data.logo;
+        logoWrapper.style.display = "flex";
+    } else {
+        logoWrapper.style.display = "none";
+    }
+
+    syncMediaLayout();
+
+    /* زر حفظ جهة الاتصال: يظهر لو فيه رقم أو واتساب */
+    cardData = data;
+    const saveBtn = document.getElementById("saveContact");
+    if (saveBtn) {
+        if ((data.phone && String(data.phone).trim() !== "") || (data.whatsapp && String(data.whatsapp).trim() !== "")) {
+            saveBtn.onclick = saveContactFile;
+            saveBtn.style.display = "flex";
+        } else {
+            saveBtn.style.display = "none";
+        }
+    }
+
+    document.getElementById("name").textContent = data.name || "";
+    document.getElementById("description").textContent = data.description || "";
+
+    /* عنوان التاب: اسم العميل بدل QR Profile */
+    const pageName = (data.name || "").trim();
+    document.title = pageName !== "" ? pageName : "QR Profile";
+
+    /* ربط وإظهار الأزرار */
+    if (data.phone && data.phone.trim() !== "") {
+        const phoneBtn = document.getElementById("phone");
+        if (setSafeLink(phoneBtn, data.phone, "tel")) phoneBtn.style.display = "flex";
+    }
+
+    if (data.whatsapp && data.whatsapp.trim() !== "") {
+        const el = document.getElementById("whatsapp");
+        if (setSafeLink(el, data.whatsapp, "wa")) el.style.display = "flex";
+    }
+
+    if (data.telegram && data.telegram.trim() !== "") {
+        const el = document.getElementById("telegram");
+        if (setSafeLink(el, data.telegram)) el.style.display = "flex";
+    }
+
+    if (data.messenger && data.messenger.trim() !== "") {
+        const el = document.getElementById("messenger");
+        if (setSafeLink(el, data.messenger)) el.style.display = "flex";
+    }
+
+    if (data.facebook && data.facebook.trim() !== "") {
+        const el = document.getElementById("facebook");
+        if (setSafeLink(el, data.facebook)) el.style.display = "flex";
+    }
+
+    if (data.instagram && data.instagram.trim() !== "") {
+        const el = document.getElementById("instagram");
+        if (setSafeLink(el, data.instagram)) el.style.display = "flex";
+    }
+
+    if (data.tiktok && data.tiktok.trim() !== "") {
+        const el = document.getElementById("tiktok");
+        if (setSafeLink(el, data.tiktok)) el.style.display = "flex";
+    }
+
+    if (data.snapchat && data.snapchat.trim() !== "") {
+        const el = document.getElementById("snapchat");
+        if (setSafeLink(el, data.snapchat)) el.style.display = "flex";
+    }
+
+    if (data.pinterest && data.pinterest.trim() !== "") {
+        const el = document.getElementById("pinterest");
+        if (setSafeLink(el, data.pinterest)) el.style.display = "flex";
+    }
+
+    if (data.youtube && data.youtube.trim() !== "") {
+        const el = document.getElementById("youtube");
+        if (setSafeLink(el, data.youtube)) el.style.display = "flex";
+    }
+
+    if (data.linkedin && data.linkedin.trim() !== "") {
+        const el = document.getElementById("linkedin");
+        if (setSafeLink(el, data.linkedin)) el.style.display = "flex";
+    }
+
+    if (data.website && data.website.trim() !== "") {
+        const el = document.getElementById("website");
+        if (setSafeLink(el, data.website)) el.style.display = "flex";
+    }
+
+    if (data.catalogType === "file") {
+        /* كتالوج PDF: الزرار بيتقرا وقت الضغط بس */
+        const el = document.getElementById("catalog");
+        if (el) {
+            catalogFileMode = true;
+            el.removeAttribute("href");
+            el.addEventListener("click", openCatalogFile);
+            el.style.display = "flex";
+        }
+    } else if (data.catalog && data.catalog.trim() !== "") {
+        const el = document.getElementById("catalog");
+        if (setSafeLink(el, data.catalog)) el.style.display = "flex";
+    }
+
+    if (data.gmail && data.gmail.trim() !== "") {
+        const el = document.getElementById("gmail");
+        if (setSafeLink(el, data.gmail, "mailto")) el.style.display = "flex";
+    }
+
+    if (data.location && data.location.trim() !== "") {
+        const el = document.getElementById("location");
+        if (setSafeLink(el, data.location)) el.style.display = "flex";
+    }
+
+    if (data.review && data.review.trim() !== "") {
+        const el = document.getElementById("review");
+        if (setSafeLink(el, data.review)) el.style.display = "flex";
+    }
+
+    if (data.instapay && data.instapay.trim() !== "") {
+        const el = document.getElementById("instapay");
+        if (setSafeLink(el, data.instapay)) el.style.display = "flex";
+    }
+
+    if (data.vodafonecash && data.vodafonecash.trim() !== "") {
+        const el = document.getElementById("vodafonecash");
+        if (setSafeLink(el, data.vodafonecash)) el.style.display = "flex";
+    }
+
+    if (data.orangecash && data.orangecash.trim() !== "") {
+        const el = document.getElementById("orangecash");
+        if (setSafeLink(el, data.orangecash)) el.style.display = "flex";
+    }
+
+    if (data.etisalatcash && data.etisalatcash.trim() !== "") {
+        const el = document.getElementById("etisalatcash");
+        if (setSafeLink(el, data.etisalatcash)) el.style.display = "flex";
+    }
+
+    if (data.wecash && data.wecash.trim() !== "") {
+        const el = document.getElementById("wecash");
+        if (setSafeLink(el, data.wecash)) el.style.display = "flex";
+    }
+
+    /* معالجة عرض نص الحقوق */
+    document.getElementById("footerText").textContent = 
+        (data.footer && data.footer.trim() !== "") ? data.footer : "جميع الحقوق محفوظة ✓";
+
+    /* الأزرار الإضافية — قبل التصميم عشان تاخد نفس التنسيق */
+    renderCustomButtons(data.customButtons);
+
+    /* تطبيق التصميم المخصص إن وجد */
+    if (data.design) {
+        applyDesign(data.design);
+    }
+
+});
+
+</script>
+
+</body>
+</html>

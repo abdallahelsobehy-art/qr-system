@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استرجاع عميل محذوف</title>
+
+    <link rel="icon" type="image/png" href="assets/icon.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f2f2f2;
+            padding: 20px;
+            direction: rtl;
+            visibility: hidden;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #edf2f7;
+        }
+
+        .header-bar h2 {
+            margin: 0;
+            color: #222;
+            font-size: 18px;
+        }
+
+        .btn-back {
+            background-color: #4a5568;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        /* نفس كلاس اللوحة */
+        .row-light {
+            background: #edf2f7;
+            color: #4a5568;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 12.5px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            width: 100%;
+            border: none;
+            cursor: pointer;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #444;
+            margin: 18px 0 10px;
+            display: block;
+        }
+
+        .form-group { margin-bottom: 15px; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dcdcdc;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            background-color: #fff;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus { border-color: #3b82f6; }
+
+        .inline-row { display: flex; gap: 5px; }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover { opacity: 0.9; }
+        .btn-save { background-color: #111; color: #fff; }
+
+        .list-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .li-name { font-weight: bold; color: #222; font-size: 14px; }
+        .li-meta { font-size: 12px; color: #4a5568; margin-top: 3px; }
+
+        .btn-restore {
+            background: #111;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-purge {
+            background: #fff;
+            color: #c53030;
+            border: 1px solid #c53030;
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-purge-all {
+            background: #fff;
+            color: #c53030;
+            border: 1px solid #c53030;
+            padding: 9px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+
+
+        .empty {
+            text-align: center;
+            color: #4a5568;
+            font-size: 13px;
+            padding: 20px 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .custom-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .custom-modal-box {
+            background: #fff;
+            width: 90%;
+            max-width: 340px;
+            padding: 25px 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .custom-modal-msg {
+            font-size: 16px;
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .custom-modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .custom-modal-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-modal-ok { background-color: #111; color: #fff; }
+        .btn-modal-cancel { background-color: #e2e8f0; color: #4a5568; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="pageContainer">
+    <div class="header-bar">
+        <h2><i class="fa-solid fa-clock-rotate-left"></i> استرجاع عميل محذوف</h2>
+        <button class="btn-back" onclick="location.href='admin.html'"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+    </div>
+
+    <label class="section-title"><i class="fa-solid fa-key"></i> استرجاع بكود</label>
+    <div class="inline-row">
+        <input type="text" id="restoreCode" placeholder="اكتب كود العميل..." onkeypress="handleCodeKey(event)">
+        <button class="btn btn-save" style="margin-top:0; width:auto; padding:0 18px;" onclick="restoreByCode()"><i class="fa-solid fa-magnifying-glass"></i> استرجاع</button>
+    </div>
+
+    <label class="section-title"><i class="fa-solid fa-trash-can-arrow-up"></i> العملاء المحذوفين</label>
+    <div id="purgeAllWrap" style="display:none; margin-bottom:10px;">
+        <button class="btn-purge-all" onclick="confirmPurgeAll()"><i class="fa-solid fa-trash-can"></i> مسح كل المحذوفين نهائياً</button>
+    </div>
+    <div id="deletedList"><div class="empty">جاري التحميل...</div></div>
+</div>
+
+<div class="custom-modal-overlay" id="customModal">
+    <div class="custom-modal-box">
+        <div class="custom-modal-msg" id="customModalMsg">رسالة التنبيه هنا</div>
+        <div class="custom-modal-buttons" id="customModalButtons">
+            <button class="custom-modal-btn btn-modal-ok" id="modalOkBtn">حسناً</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyB2YTSo-sIhXUFMOlHV8AEVaduS9l1pwz8",
+      authDomain: "qr-system-b7326.firebaseapp.com",
+      databaseURL: "https://qr-system-b7326-default-rtdb.firebaseio.com",
+      projectId: "qr-system-b7326",
+      storageBucket: "qr-system-b7326.firebasestorage.app",
+      messagingSenderId: "316223189996",
+      appId: "1:316223189996:web:83895e0d6dc28ad99606c9",
+      measurementId: "G-RZLFVNXNV1"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const auth = firebase.auth();
+
+    let indexCache = {};
+    let liveKeys = new Set();
+
+    /* ===== المودال (نفس مودال اللوحة) ===== */
+    function showAlert(message, callback) {
+        const modal = document.getElementById("customModal");
+        const msgEl = document.getElementById("customModalMsg");
+        const buttonsEl = document.getElementById("customModalButtons");
+
+        msgEl.textContent = message;
+        buttonsEl.innerHTML = '<button class="custom-modal-btn btn-modal-ok" id="modalOkBtn">حسناً</button>';
+        modal.style.display = "flex";
+
+        document.getElementById("modalOkBtn").onclick = function () {
+            modal.style.display = "none";
+            if (callback) callback();
+        };
+    }
+
+    function showConfirm(message, onConfirm) {
+        const modal = document.getElementById("customModal");
+        const msgEl = document.getElementById("customModalMsg");
+        const buttonsEl = document.getElementById("customModalButtons");
+
+        msgEl.textContent = message;
+        buttonsEl.innerHTML =
+            '<button class="custom-modal-btn btn-modal-cancel" id="modalCancelBtn">إلغاء</button>' +
+            '<button class="custom-modal-btn btn-modal-ok" style="background-color:#c53030;" id="modalConfirmBtn">تأكيد</button>';
+        modal.style.display = "flex";
+
+        document.getElementById("modalCancelBtn").onclick = function () {
+            modal.style.display = "none";
+        };
+
+        document.getElementById("modalConfirmBtn").onclick = function () {
+            modal.style.display = "none";
+            if (onConfirm) onConfirm();
+        };
+    }
+
+    /* ===== التاريخ ===== */
+    function fmtDate(iso) {
+        if (!iso) return "غير معروف";
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        try {
+            return d.toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" });
+        } catch (e) {
+            return d.toISOString().slice(0, 16).replace("T", " ");
+        }
+    }
+
+    /* ===== مفاتيح العملاء الموجودين حالياً ===== */
+    /* بنقرا المفاتيح بس (shallow) عشان ما ننزّلش الـ٣.٧ ميجا كلها */
+    function getLiveKeys() {
+        return auth.currentUser.getIdToken()
+            .then(function (token) {
+                /* التوكن بيتبعت في الهيدر مش في اللينك، عشان ميبانش في الهيستوري ولا في أي لوج */
+                const url = firebaseConfig.databaseURL + "/customers.json?shallow=true";
+                return fetch(url, {
+                    cache: "no-store",
+                    headers: { "Authorization": "Bearer " + token }
+                });
+            })
+            .then(function (res) {
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                return res.json();
+            })
+            .then(function (obj) {
+                return new Set(obj ? Object.keys(obj) : []);
+            })
+            .catch(function () {
+                /* لو الـshallow فشل، نرجع للقراءة العادية */
+                return db.ref("customers").once("value").then(function (snap) {
+                    const s = new Set();
+                    snap.forEach(function (child) { s.add(child.key); });
+                    return s;
+                });
+            });
+    }
+
+    /* ===== قائمة المحذوفين ===== */
+    function loadDeleted() {
+        const list = document.getElementById("deletedList");
+        list.innerHTML = '<div class="empty">جاري التحميل...</div>';
+
+        Promise.all([
+            db.ref("customers_backup_index").once("value"),
+            getLiveKeys()
+        ]).then(function (results) {
+            indexCache = results[0].val() || {};
+            liveKeys = results[1];
+            renderList();
+        }).catch(function (e) {
+            list.innerHTML = "";
+            const box = document.createElement("div");
+            box.className = "empty";
+            box.textContent = "تعذر تحميل القائمة: " + e.message;
+            list.appendChild(box);
+        });
+    }
+
+    function renderList() {
+        const list = document.getElementById("deletedList");
+        list.innerHTML = "";
+
+        const rows = Object.keys(indexCache).filter(function (key) {
+            return !liveKeys.has(key);
+        }).map(function (key) {
+            const item = indexCache[key] || {};
+            return {
+                key: key,
+                name: (item.name || "").trim() || "(بدون اسم)",
+                code: item.code || key,
+                deletedAt: item.deletedAt || ""
+            };
+        }).sort(function (a, b) {
+            return String(b.deletedAt).localeCompare(String(a.deletedAt));
+        });
+
+        const purgeWrap = document.getElementById("purgeAllWrap");
+        if (purgeWrap) purgeWrap.style.display = rows.length ? "block" : "none";
+
+        if (!rows.length) {
+            const box = document.createElement("div");
+            box.className = "empty";
+            box.textContent = "مفيش عملاء محذوفين.";
+            list.appendChild(box);
+            return;
+        }
+
+        rows.forEach(function (row) {
+            const item = document.createElement("div");
+            item.className = "list-item";
+
+            const info = document.createElement("div");
+            const nameEl = document.createElement("div");
+            nameEl.className = "li-name";
+            nameEl.textContent = row.name;
+            const metaEl = document.createElement("div");
+            metaEl.className = "li-meta";
+            metaEl.textContent = row.code + " • اتحذف: " + fmtDate(row.deletedAt);
+            info.appendChild(nameEl);
+            info.appendChild(metaEl);
+
+            const actions = document.createElement("div");
+            actions.style.cssText = "display:flex; gap:8px; align-items:center; flex-wrap:wrap;";
+
+            const btn = document.createElement("button");
+            btn.className = "btn-restore";
+            btn.innerHTML = '<i class="fa-solid fa-rotate-left"></i> استرجاع';
+            btn.addEventListener("click", function () {
+                confirmRestore(row.key, row.name);
+            });
+
+            const purgeBtn = document.createElement("button");
+            purgeBtn.className = "btn-purge";
+            purgeBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i> حذف نهائي';
+            purgeBtn.addEventListener("click", function () {
+                confirmPurge(row.key, row.name);
+            });
+
+            actions.appendChild(btn);
+            actions.appendChild(purgeBtn);
+
+            item.appendChild(info);
+            item.appendChild(actions);
+            list.appendChild(item);
+        });
+    }
+
+    /* ===== الاسترجاع ===== */
+    function confirmRestore(key, label) {
+        showConfirm('هل تريد استرجاع "' + (label || key) + '"؟', function () {
+            doRestore(key);
+        });
+    }
+
+    function doRestore(key) {
+        db.ref("customers_backup_fulls/" + key).once("value").then(function (snap) {
+            const full = snap.val();
+            if (!full) throw new Error("مفيش نسخة محفوظة للعميل ده");
+            return db.ref("customers/" + key).set(full).then(function () {
+                return db.ref("customers_backup_index/" + key).update({ deletedAt: null });
+            });
+        }).then(function () {
+            showAlert("تم استرجاع العميل بنجاح.", function () {
+                loadDeleted();
+            });
+        }).catch(function (e) {
+            showAlert("تعذر الاسترجاع: " + e.message);
+        });
+    }
+
+    /* ===== الحذف النهائي ===== */
+    function confirmPurge(key, label) {
+        showConfirm('هتحذف "' + (label || key) + '" نهائياً من النسخة الاحتياطية. مش هينفع ترجّعه بعد كده. متأكد؟', function () {
+            doPurge(key);
+        });
+    }
+
+    function doPurge(key) {
+        db.ref("customers_backup_fulls/" + key).remove()
+            .then(function () {
+                return db.ref("customers_backup_index/" + key).remove();
+            })
+            .then(function () {
+                showAlert("تم حذف النسخة نهائياً.", function () {
+                    loadDeleted();
+                });
+            })
+            .catch(function (e) {
+                showAlert("تعذر الحذف: " + e.message);
+            });
+    }
+
+    function confirmPurgeAll() {
+        const keys = Object.keys(indexCache).filter(function (k) {
+            return !liveKeys.has(k);
+        });
+        if (!keys.length) return;
+        showConfirm("هتحذف " + keys.length + " عميل نهائياً من النسخة الاحتياطية. مش هينفع ترجّعهم بعد كده. متأكد؟", function () {
+            doPurgeAll(keys);
+        });
+    }
+
+    function doPurgeAll(keys) {
+        Promise.all(keys.map(function (k) {
+            return db.ref("customers_backup_fulls/" + k).remove().then(function () {
+                return db.ref("customers_backup_index/" + k).remove();
+            });
+        })).then(function () {
+            showAlert("تم حذف " + keys.length + " عميل نهائياً.", function () {
+                loadDeleted();
+            });
+        }).catch(function (e) {
+            showAlert("تعذر الحذف: " + e.message, function () {
+                loadDeleted();
+            });
+        });
+    }
+
+    function restoreByCode() {
+        const code = (document.getElementById("restoreCode").value || "").trim();
+        if (!code) {
+            showAlert("اكتب كود العميل.");
+            return;
+        }
+
+        let key = null;
+        if (indexCache[code]) {
+            key = code;
+        } else {
+            Object.keys(indexCache).forEach(function (k) {
+                if (!key && indexCache[k] && String(indexCache[k].code || "") === code) key = k;
+            });
+        }
+
+        if (!key) {
+            showAlert("الكود ده مش موجود في النسخة الاحتياطية.");
+            return;
+        }
+
+        if (liveKeys.has(key)) {
+            showAlert("العميل ده موجود بالفعل في الداتا، مفيش حاجة ترجعها.");
+            return;
+        }
+
+        confirmRestore(key, (indexCache[key] && indexCache[key].name) || code);
+    }
+
+    function handleCodeKey(e) {
+        if (e.key === "Enter") restoreByCode();
+    }
+
+    /* ===== البوابة ===== */
+    auth.onAuthStateChanged(function (user) {
+        if (!user) {
+            location.replace("admin.html");
+            return;
+        }
+        document.body.style.visibility = "visible";
+        loadDeleted();
+    });
+</script>
+
+</body>
+</html>

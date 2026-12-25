@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>تخصيص صفحة العميل - الورشة</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#f2f2f2;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding:15px;
+    direction:rtl;
+}
+
+/* التخطيط */
+.designer-layout{
+    display:flex;
+    flex-direction:row-reverse;
+    gap:20px;
+    align-items:flex-start;
+}
+
+/* منطقة الأدوات */
+.designer-panel{
+    flex:1;
+    min-height:800px;
+}
+
+/* شاشة المعاينة */
+.preview-container{
+    position:sticky;
+    top:15px;
+    width:180px;
+    flex-shrink:0;
+}
+
+.phone-frame{
+    width: 180px;
+    height: 360px;
+    background: #000;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+#previewFrame{
+    width: 375px;
+    height: 750px;
+    border: none;
+    background: #fff;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%) scale(0.485);
+    transform-origin: top center;
+}
+
+/* بطاقات أقسام التخصيص */
+.designer-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.05);
+}
+
+.designer-card h3 {
+    margin-bottom: 15px;
+    color: #2d3748;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 2px solid #edf2f7;
+    padding-bottom: 10px;
+}
+
+.designer-card h4 {
+    margin-top: 20px;
+    margin-bottom: 12px;
+    color: #2d3748;
+    font-size: 14px;
+    font-weight: bold;
+    border-right: 3px solid #2d3748;
+    padding-right: 10px;
+}
+
+.designer-card h4:first-child {
+    margin-top: 0;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+    color: #444;
+    font-size: 13px;
+}
+
+input[type="text"], input[type="color"], select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #dcdcdc;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    background-color: #fff;
+    transition: border-color 0.2s;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+input[type="color"] {
+    height: 42px;
+    padding: 4px;
+    cursor: pointer;
+}
+
+/* شريط التمرير (Range Slider) بلون متناسق */
+input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 6px;
+    outline: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #2d3748;
+    cursor: pointer;
+    transition: transform 0.1s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+
+input[type="text"]:focus, select:focus {
+    border-color: #2d3748;
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.radio-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.radio-item:hover {
+    border-color: #cbd5e0;
+    background: #f8fafc;
+}
+
+/* قاعدة .form-group label بتخلي اللابل block فبتكسر الصف — دي بترجّعه صف واحد */
+.form-group label.radio-item {
+    display: flex;
+}
+
+.radio-item input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #a0aec0;
+    border-radius: 50%;
+    outline: none;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+}
+
+.radio-item input[type="radio"]:checked {
+    border-color: #2d3748;
+}
+
+.radio-item input[type="radio"]:checked::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: #2d3748;
+    border-radius: 50%;
+    display: block;
+}
+
+.radio-item.active {
+    border-color: #3b82f6;
+    background: #eff6ff;
+}
+
+.options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(65px, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.option-box {
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    height: 45px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.option-box:hover {
+    border-color: #cbd5e0;
+    background: #f8fafc;
+}
+
+.option-box.active {
+    border-color: #3b82f6;
+    background: #eff6ff;
+    box-shadow: 0 0 0 1px #3b82f6;
+}
+
+.btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.btn-save-design {
+    background-color: #111;
+    color: #fff;
+    margin-top: 15px;
+}
+
+.btn:hover {
+    opacity: 0.9;
+}
+
+/* تثبيت اللون الأبيض بالكامل لكلمة وأيقونة زر المعرض */
+label.btn-gallery {
+    background: #2d3748 !important;
+    color: #ffffff !important;
+    padding: 8px 15px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+}
+
+label.btn-gallery i {
+    color: #ffffff !important;
+}
+
+label.btn-gallery:hover {
+    opacity: 0.9;
+}
+
+.upload-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+.range-value {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #718096;
+}
+
+.bg-preview {
+    display: none;
+    margin-top: 8px;
+    max-width: 100%;
+    max-height: 90px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    object-fit: cover;
+}
+
+/* موبايل */
+@media(max-width:992px){
+    .designer-layout{
+        display: block;
+    }
+
+    .preview-container{
+        position: relative;
+        top: auto;
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    .phone-frame{
+        width: 180px;
+        height: 360px;
+        margin: auto;
+    }
+
+    .grid-3 {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="designer-layout">
+
+    <!-- شاشة المعاينة -->
+    <div class="preview-container">
+        <div class="phone-frame">
+            <iframe id="previewFrame" src="qr.html"></iframe>
+        </div>
+    </div>
+
+    <!-- أدوات التخصيص -->
+    <div class="designer-panel">
+
+        <div class="designer-card">
+            <h3><i class="fa-solid fa-wand-magic-sparkles"></i> تخصيص الصفحة والأزرار</h3>
+
+            <!-- 1. الخلفيات -->
+            <h4><i class="fa-solid fa-image"></i> الخلفيات</h4>
+
+            <div class="form-group">
+                <label>خلفية الصفحة</label>
+                <div class="radio-group">
+                    <label class="radio-item active" onclick="selectBackgroundType(this, 'default')">
+                        <input type="radio" name="bgType" value="default" checked>
+                        <span>استخدام الخلفية الافتراضية</span>
+                    </label>
+                    <label class="radio-item" onclick="selectBackgroundType(this, 'upload')">
+                        <input type="radio" name="bgType" value="upload">
+                        <span>رفع صورة من الجهاز</span>
+                    </label>
+                </div>
+                <div id="bgUploadContainer" style="display:none; margin-top:10px;">
+                    <div class="upload-row">
+                        <input type="text" id="bgUrlInput" placeholder="رابط الصورة أو اختر من المعرض" onchange="handleBgUrlChange(this)">
+                        <label class="btn-gallery" for="bgImageInput"><i class="fa-solid fa-folder-open"></i> من المعرض</label>
+                        <input type="file" id="bgImageInput" accept="image/*" onchange="handleBgImageUpload(this)">
+                    </div>
+                    <img id="bgImagePreview" class="bg-preview" alt="معاينة خلفية الصفحة">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>خلفية الأزرار</label>
+                <div class="radio-group">
+                    <label class="radio-item active" onclick="selectButtonBgType(this, 'default')">
+                        <input type="radio" name="btnBgType" value="default" checked>
+                        <span>افتراضي</span>
+                    </label>
+                    <label class="radio-item" onclick="selectButtonBgType(this, 'upload')">
+                        <input type="radio" name="btnBgType" value="upload">
+                        <span>رفع صورة</span>
+                    </label>
+                    <label class="radio-item" onclick="selectButtonBgType(this, 'color')">
+                        <input type="radio" name="btnBgType" value="color">
+                        <span>لون</span>
+                    </label>
+                </div>
+                <div id="btnBgUploadContainer" style="display:none; margin-top:10px;">
+                    <div class="upload-row">
+                        <input type="text" id="btnBgUrlInput" placeholder="رابط الصورة أو اختر من المعرض" onchange="handleBtnBgUrlChange(this)">
+                        <label class="btn-gallery" for="btnBgImageInput"><i class="fa-solid fa-folder-open"></i> من المعرض</label>
+                        <input type="file" id="btnBgImageInput" accept="image/*" onchange="handleButtonBgImageUpload(this)">
+                    </div>
+                    <img id="btnBgImagePreview" class="bg-preview" alt="معاينة خلفية الأزرار">
+                </div>
+                <div id="btnBgColorContainer" style="display:none; margin-top:10px;">
+                    <div class="form-group">
+                        <label>لون الخلفية</label>
+                        <input type="color" id="buttonBgColor" value="#3d485b" oninput="triggerLiveUpdate()">
+                    </div>
+                    <div class="form-group">
+                        <label>شفافية الخلفية</label>
+                        <input type="range" id="buttonOpacity" min="0" max="100" value="35" oninput="updateRangeFill(this); triggerLiveUpdate();">
+                        <div class="range-value">
+                            <span>0%</span>
+                            <span id="buttonOpacityValue">35%</span>
+                            <span>100%</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>ضبابية الخلفية (Blur)</label>
+                        <input type="range" id="buttonBlur" min="0" max="30" value="12" oninput="updateRangeFill(this); triggerLiveUpdate();">
+                        <div class="range-value">
+                            <span>0px</span>
+                            <span id="buttonBlurValue">12px</span>
+                            <span>30px</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>صورة الغلاف (Cover Image)</label>
+                <div class="radio-group">
+                    <label class="radio-item active" onclick="selectCoverType(this, 'default')">
+                        <input type="radio" name="coverType" value="default" checked>
+                        <span>افتراضي</span>
+                    </label>
+                    <label class="radio-item" onclick="selectCoverType(this, 'upload')">
+                        <input type="radio" name="coverType" value="upload">
+                        <span>رفع صورة</span>
+                    </label>
+                </div>
+                <div id="coverUploadContainer" style="display:none; margin-top:10px;">
+                    <div class="upload-row">
+                        <input type="text" id="coverUrlInput" placeholder="رابط الصورة أو اختر من المعرض" onchange="handleCoverUrlChange(this)">
+                        <label class="btn-gallery" for="coverImageInput"><i class="fa-solid fa-folder-open"></i> من المعرض</label>
+                        <input type="file" id="coverImageInput" accept="image/*" onchange="handleCoverImageUpload(this)">
+                    </div>
+                    <img id="coverImagePreview" class="bg-preview" alt="معاينة صورة الغلاف">
+                </div>
+            </div>
+
+            <!-- 2. الخطوط والنصوص -->
+            <h4><i class="fa-solid fa-font"></i> الخطوط والنصوص</h4>
+
+            <div class="form-group">
+                <label>نوع الخط</label>
+                <select id="fontFamily" onchange="triggerLiveUpdate()">
+                    <option value="'Cairo', sans-serif">كايرو (Cairo)</option>
+                    <option value="'Tajawal', sans-serif">تجوال (Tajawal)</option>
+                    <option value="'Changa', sans-serif">شانجا (Changa)</option>
+                    <option value="'Almarai', sans-serif">الماراي (Almarai)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>لون النص (كل النصوص)</label>
+                <input type="color" id="fontColor" value="#ffffff" oninput="triggerLiveUpdate()">
+            </div>
+
+            <div class="form-group">
+                <label>حجم الخط</label>
+                <input type="range" id="fontSize" min="12" max="32" value="20" oninput="updateRangeFill(this); triggerLiveUpdate();">
+                <div class="range-value">
+                    <span>12px</span>
+                    <span id="fontSizeValue">20px</span>
+                    <span>32px</span>
+                </div>
+            </div>
+
+            <!-- 3. الأزرار -->
+            <h4><i class="fa-solid fa-button"></i> الأزرار</h4>
+
+            <div class="form-group">
+                <label>لون الأيقونة</label>
+                <input type="color" id="iconColor" value="#ffffff" oninput="triggerLiveUpdate()">
+            </div>
+
+            <div class="form-group">
+                <label>درجة الحدة (Border Radius)</label>
+                <input type="range" id="buttonRadius" min="0" max="50" value="18" oninput="updateRangeFill(this); triggerLiveUpdate();">
+                <div class="range-value">
+                    <span>0px (مربع)</span>
+                    <span id="buttonRadiusValue">18px</span>
+                    <span>50px (كبسولة)</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>الظل (Shadow)</label>
+                <input type="range" id="buttonShadow" min="0" max="20" value="6" oninput="updateRangeFill(this); triggerLiveUpdate();">
+                <div class="range-value">
+                    <span>بدون</span>
+                    <span id="buttonShadowValue">6px</span>
+                    <span>قوي</span>
+                </div>
+            </div>
+
+            <!-- 4. الأيقونات -->
+            <h4><i class="fa-solid fa-icons"></i> الأيقونات</h4>
+
+            <div class="form-group">
+                <label>حجم الأيقونة</label>
+                <div class="options-grid">
+                    <div class="option-box" onclick="selectIconSize(this, 'small')">صغير</div>
+                    <div class="option-box active" onclick="selectIconSize(this, 'medium')">متوسط</div>
+                    <div class="option-box" onclick="selectIconSize(this, 'large')">كبير</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>مكان الأيقونة</label>
+                <div class="options-grid">
+                    <div class="option-box active" onclick="selectIconPosition(this, 'right')">يمين</div>
+                    <div class="option-box" onclick="selectIconPosition(this, 'left')">يسار</div>
+                    <div class="option-box" onclick="selectIconPosition(this, 'top')">أعلى</div>
+                    <div class="option-box" onclick="selectIconPosition(this, 'bottom')">أسفل</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>شكل الأيقونة</label>
+                <div class="options-grid">
+                    <div class="option-box active" onclick="selectIconShape(this, 'square')">مربع</div>
+                    <div class="option-box" onclick="selectIconShape(this, 'rounded')">مستدير</div>
+                    <div class="option-box" onclick="selectIconShape(this, 'circle')">دائرة</div>
+                    <div class="option-box" onclick="selectIconShape(this, 'none')">بدون</div>
+                </div>
+            </div>
+
+            <!-- 5. الشعار والصور -->
+            <h4><i class="fa-solid fa-image"></i> الشعار والصور</h4>
+
+            <div class="form-group">
+                <label>لوجو العميل (شعار العميل)</label>
+                <div class="radio-group">
+                    <label class="radio-item active" onclick="selectLogoType(this, 'default')">
+                        <input type="radio" name="logoType" value="default" checked>
+                        <span>استخدام الصورة الافتراضية</span>
+                    </label>
+                    <label class="radio-item" onclick="selectLogoType(this, 'upload')">
+                        <input type="radio" name="logoType" value="upload">
+                        <span>رفع صورة خاصة</span>
+                    </label>
+                </div>
+                <div id="logoUploadContainer" style="display:none; margin-top:10px;">
+                    <div class="upload-row">
+                        <input type="text" id="customLogoUrlInput" placeholder="رابط الصورة أو اختر من المعرض" onchange="handleLogoUrlChange(this)">
+                        <label class="btn-gallery" for="logoImageInput"><i class="fa-solid fa-folder-open"></i> من المعرض</label>
+                        <input type="file" id="logoImageInput" accept="image/*" onchange="handleLogoImageUpload(this)">
+                    </div>
+                    <img id="logoImagePreview" class="bg-preview" alt="معاينة اللوجو">
+                </div>
+            </div>
+
+            <!-- زر الحفظ -->
+            <button class="btn btn-save-design" onclick="saveDesignSettings()"><i class="fa-solid fa-floppy-disk"></i> حفظ إعدادات التصميم</button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+let currentLoadedCode = "";
+let designData = {
+    backgroundType: "default",
+    backgroundImage: "",
+    buttonBgType: "default",
+    buttonBgImage: "",
+    coverType: "default",
+    coverImage: "",
+    fontFamily: "'Cairo', sans-serif",
+    fontColor: "#ffffff",
+    fontSize: "20",
+    buttonBgColor: "#3d485b",
+    buttonOpacity: "35",
+    buttonBlur: "12",
+    buttonTextColor: "#ffffff",
+    iconColor: "#ffffff",
+    buttonRadius: "18",
+    buttonShadow: "6",
+    iconSize: "medium",
+    iconPosition: "right",
+    iconShape: "square",
+    logoType: "default",
+    logoImage: ""
+};
+
+const DEFAULT_DESIGN = JSON.parse(JSON.stringify(designData));
+
+// تلوين الجزء المستخدم من شريط التمرير باللون المطلوب
+function updateRangeFill(slider) {
+    const min = parseFloat(slider.min) || 0;
+    const max = parseFloat(slider.max) || 100;
+    const val = parseFloat(slider.value);
+    const percentage = ((val - min) / (max - min)) * 100;
+    slider.style.background = `linear-gradient(to left, #2d3748 ${percentage}%, #e2e8f0 ${percentage}%)`;
+}
+
+function initRanges() {
+    document.querySelectorAll('input[type="range"]').forEach(slider => {
+        updateRangeFill(slider);
+    });
+}
+
+function collectDesign() {
+    return designData;
+}
+
+function sendDesignToPreview() {
+    const iframe = document.getElementById("previewFrame");
+    if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: "applyDesign", design: collectDesign() }, "*");
+    }
+}
+
+function updatePagePreview(customerCode){
+    if(!customerCode) return;
+    currentLoadedCode = customerCode;
+
+    const iframe = document.getElementById("previewFrame");
+    iframe.src = `qr.html?id=${encodeURIComponent(customerCode)}&preview=1&t=${Date.now()}`;
+}
+
+function triggerLiveUpdate() {
+    updateDesignData();
+    sendDesignToPreview();
+}
+
+function updateDesignData() {
+    designData.fontFamily = document.getElementById("fontFamily").value;
+    designData.fontColor = document.getElementById("fontColor").value;
+    designData.fontSize = document.getElementById("fontSize").value;
+    designData.buttonBgColor = document.getElementById("buttonBgColor").value;
+    const opEl = document.getElementById("buttonOpacity");
+    if (opEl) designData.buttonOpacity = opEl.value;
+    const blEl = document.getElementById("buttonBlur");
+    if (blEl) designData.buttonBlur = blEl.value;
+    const btnTextEl = document.getElementById("buttonTextColor");
+    if (btnTextEl) designData.buttonTextColor = btnTextEl.value;
+    designData.iconColor = document.getElementById("iconColor").value;
+    designData.buttonRadius = document.getElementById("buttonRadius").value;
+    designData.buttonShadow = document.getElementById("buttonShadow").value;
+}
+
+function compressImage(file, maxDim, callback) {
+    /* لو اتنادى بالشكل القديم (file, callback) نستخدم ١٢٠٠ */
+    if (typeof maxDim === "function") { callback = maxDim; maxDim = 1200; }
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function setBgPreview(previewId, url) {
+    const p = document.getElementById(previewId);
+    if (p) {
+        p.src = url || "";
+        p.style.display = url ? "block" : "none";
+    }
+}
+
+function selectBackgroundType(element, type) {
+    document.querySelectorAll('label[onclick*="selectBackgroundType"]').forEach(el => {
+        el.classList.remove('active');
+        const radio = el.querySelector('input[type="radio"]');
+        if(radio) radio.checked = false;
+    });
+    element.classList.add('active');
+    const activeRadio = element.querySelector('input[type="radio"]');
+    if(activeRadio) activeRadio.checked = true;
+
+    designData.backgroundType = type;
+    document.getElementById("bgUploadContainer").style.display = type === "upload" ? "block" : "none";
+    if (type === "default") {
+        designData.backgroundImage = "";
+        setBgPreview("bgImagePreview", "");
+    }
+    triggerLiveUpdate();
+}
+
+function handleBgImageUpload(input) {
+    if (input.files && input.files[0]) {
+        compressImage(input.files[0], function(dataUrl) {
+            designData.backgroundImage = dataUrl;
+            document.getElementById("bgUrlInput").value = dataUrl;
+            setBgPreview("bgImagePreview", dataUrl);
+            sendDesignToPreview();
+        });
+    }
+}
+
+function handleBgUrlChange(input) {
+    designData.backgroundImage = input.value;
+    setBgPreview("bgImagePreview", input.value);
+    sendDesignToPreview();
+}
+
+function selectButtonBgType(element, type) {
+    document.querySelectorAll('label[onclick*="selectButtonBgType"]').forEach(el => {
+        el.classList.remove('active');
+        const radio = el.querySelector('input[type="radio"]');
+        if(radio) radio.checked = false;
+    });
+    element.classList.add('active');
+    const activeRadio = element.querySelector('input[type="radio"]');
+    if(activeRadio) activeRadio.checked = true;
+
+    designData.buttonBgType = type;
+    document.getElementById("btnBgUploadContainer").style.display = type === "upload" ? "block" : "none";
+    const btnBgColorBox = document.getElementById("btnBgColorContainer");
+    if (btnBgColorBox) btnBgColorBox.style.display = type === "color" ? "block" : "none";
+    if (type === "default") {
+        designData.buttonBgImage = "";
+        setBgPreview("btnBgImagePreview", "");
+    }
+    triggerLiveUpdate();
+}
+
+function handleButtonBgImageUpload(input) {
+    if (input.files && input.files[0]) {
+        compressImage(input.files[0], function(dataUrl) {
+            designData.buttonBgImage = dataUrl;
+            document.getElementById("btnBgUrlInput").value = dataUrl;
+            setBgPreview("btnBgImagePreview", dataUrl);
+            sendDesignToPreview();
+        });
+    }
+}
+
+function handleBtnBgUrlChange(input) {
+    designData.buttonBgImage = input.value;
+    setBgPreview("btnBgImagePreview", input.value);
+    sendDesignToPreview();
+}
+
+function selectCoverType(element, type) {
+    document.querySelectorAll('label[onclick*="selectCoverType"]').forEach(el => {
+        el.classList.remove('active');
+        const radio = el.querySelector('input[type="radio"]');
+        if(radio) radio.checked = false;
+    });
+    element.classList.add('active');
+    const activeRadio = element.querySelector('input[type="radio"]');
+    if(activeRadio) activeRadio.checked = true;
+
+    designData.coverType = type;
+    document.getElementById("coverUploadContainer").style.display = type === "upload" ? "block" : "none";
+    if (type === "default") {
+        designData.coverImage = "";
+        setBgPreview("coverImagePreview", "");
+    }
+    triggerLiveUpdate();
+}
+
+function handleCoverImageUpload(input) {
+    if (input.files && input.files[0]) {
+        compressImage(input.files[0], 900, function(dataUrl) {
+            designData.coverImage = dataUrl;
+            document.getElementById("coverUrlInput").value = dataUrl;
+            setBgPreview("coverImagePreview", dataUrl);
+            sendDesignToPreview();
+        });
+    }
+}
+
+function handleCoverUrlChange(input) {
+    designData.coverImage = input.value;
+    setBgPreview("coverImagePreview", input.value);
+    sendDesignToPreview();
+}
+
+function selectIconSize(element, size) {
+    element.parentElement.querySelectorAll('.option-box').forEach(box => box.classList.remove('active'));
+    element.classList.add('active');
+    designData.iconSize = size;
+    triggerLiveUpdate();
+}
+
+function selectIconPosition(element, position) {
+    element.parentElement.querySelectorAll('.option-box').forEach(box => box.classList.remove('active'));
+    element.classList.add('active');
+    designData.iconPosition = position;
+    triggerLiveUpdate();
+}
+
+function selectIconShape(element, shape) {
+    element.parentElement.querySelectorAll('.option-box').forEach(box => box.classList.remove('active'));
+    element.classList.add('active');
+    designData.iconShape = shape;
+    triggerLiveUpdate();
+}
+
+function selectLogoType(element, type) {
+    document.querySelectorAll('label[onclick*="selectLogoType"]').forEach(el => {
+        el.classList.remove('active');
+        const radio = el.querySelector('input[type="radio"]');
+        if(radio) radio.checked = false;
+    });
+    element.classList.add('active');
+    const activeRadio = element.querySelector('input[type="radio"]');
+    if(activeRadio) activeRadio.checked = true;
+
+    designData.logoType = type;
+    document.getElementById("logoUploadContainer").style.display = type === "upload" ? "block" : "none";
+    if (type === "default") {
+        designData.logoImage = "";
+        setBgPreview("logoImagePreview", "");
+    }
+    triggerLiveUpdate();
+}
+
+function handleLogoImageUpload(input) {
+    if (input.files && input.files[0]) {
+        compressImage(input.files[0], 400, function(dataUrl) {
+            designData.logoImage = dataUrl;
+            document.getElementById("customLogoUrlInput").value = dataUrl;
+            setBgPreview("logoImagePreview", dataUrl);
+            sendDesignToPreview();
+        });
+    }
+}
+
+function handleLogoUrlChange(input) {
+    designData.logoImage = input.value;
+    setBgPreview("logoImagePreview", input.value);
+    sendDesignToPreview();
+}
+
+document.getElementById("fontSize")?.addEventListener("input", function() {
+    document.getElementById("fontSizeValue").textContent = this.value + "px";
+});
+
+document.getElementById("buttonRadius")?.addEventListener("input", function() {
+    document.getElementById("buttonRadiusValue").textContent = this.value + "px";
+});
+
+document.getElementById("buttonShadow")?.addEventListener("input", function() {
+    document.getElementById("buttonShadowValue").textContent = this.value + "px";
+});
+
+document.getElementById("buttonOpacity")?.addEventListener("input", function() {
+    document.getElementById("buttonOpacityValue").textContent = this.value + "%";
+});
+
+document.getElementById("buttonBlur")?.addEventListener("input", function() {
+    document.getElementById("buttonBlurValue").textContent = this.value + "px";
+});
+
+/* نافذة التنبيه: بتستخدم نافذة admin.html المخصصة، ولو مش متاحة بترجع للـ alert العادي */
+function notify(msg, cb) {
+    try {
+        if (window.parent && typeof window.parent.showCustomAlert === "function") {
+            window.parent.showCustomAlert(msg, cb);
+            return;
+        }
+    } catch (e) {}
+    alert(msg);
+    if (cb) cb();
+}
+
+function getParentDb() {
+    try {
+        return (window.parent && window.parent.db) ? window.parent.db : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function saveDesignSettings() {
+    if (!currentLoadedCode) {
+        try {
+            const el = window.parent.document.getElementById("code");
+            if (el && el.value) currentLoadedCode = el.value.trim();
+        } catch (e) {}
+    }
+    if (!currentLoadedCode) {
+        notify("لا يوجد عميل محدد لحفظ إعدادات التصميم الخاصة به.");
+        return;
+    }
+    updateDesignData();
+
+    const parentDb = getParentDb();
+    if (!parentDb) {
+        notify("تعذر الاتصال بقاعدة البيانات. افتح الصفحة من admin.html وتأكد من اتصال الإنترنت.");
+        return;
+    }
+
+    parentDb.ref("customers/" + currentLoadedCode + "/design").set(designData)
+        .then(() => notify("تم حفظ إعدادات التصميم الخاصة بالعميل بنجاح!"))
+        .catch(err => notify("حدث خطأ أثناء الحفظ: " + err.message));
+}
+
+function syncWithAdmin(){
+    try{
+        const parentDoc = window.parent.document;
+        const codeInput = parentDoc.getElementById("code");
+        if(!codeInput) return;
+        if(codeInput.value){
+            updatePagePreview(codeInput.value);
+            loadCustomerDesign(codeInput.value);
+        }
+        codeInput.addEventListener("input", function(){
+            if(this.value){
+                updatePagePreview(this.value);
+                loadCustomerDesign(this.value);
+            }
+        });
+    }catch(err){
+        console.log("Sync error:", err);
+    }
+}
+
+/* ===== مزامنة عناصر التحكم مع بيانات التصميم ===== */
+function setRadioUI(fnName, type, containerId) {
+    document.querySelectorAll('label[onclick*="' + fnName + '"]').forEach(el => {
+        const isActive = (el.getAttribute('onclick') || "").indexOf("'" + type + "'") !== -1;
+        el.classList.toggle('active', isActive);
+        const r = el.querySelector('input[type="radio"]');
+        if (r) r.checked = isActive;
+    });
+    const c = document.getElementById(containerId);
+    if (c) c.style.display = (type === "upload") ? "block" : "none";
+}
+
+function setOptionUI(fnName, value) {
+    document.querySelectorAll('.option-box[onclick*="' + fnName + '"]').forEach(el => {
+        const isActive = (el.getAttribute('onclick') || "").indexOf("'" + value + "'") !== -1;
+        el.classList.toggle('active', isActive);
+    });
+}
+
+function setCtrl(id, val) {
+    const el = document.getElementById(id);
+    if (el && val !== undefined && val !== null) el.value = val;
+}
+
+function setCtrlText(id, text) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+}
+
+function applyDesignToControls(d) {
+    setCtrl("fontFamily", d.fontFamily);
+    setCtrl("fontColor", d.fontColor);
+    setCtrl("fontSize", d.fontSize);
+    setCtrlText("fontSizeValue", d.fontSize + "px");
+    setCtrl("buttonBgColor", d.buttonBgColor);
+    setCtrl("buttonOpacity", d.buttonOpacity === undefined ? "35" : d.buttonOpacity);
+    setCtrlText("buttonOpacityValue", (d.buttonOpacity === undefined ? "35" : d.buttonOpacity) + "%");
+    setCtrl("buttonBlur", d.buttonBlur === undefined ? "12" : d.buttonBlur);
+    setCtrlText("buttonBlurValue", (d.buttonBlur === undefined ? "12" : d.buttonBlur) + "px");
+    setCtrl("buttonTextColor", d.buttonTextColor);
+    setCtrl("iconColor", d.iconColor);
+    setCtrl("buttonRadius", d.buttonRadius);
+    setCtrlText("buttonRadiusValue", d.buttonRadius + "px");
+    setCtrl("buttonShadow", d.buttonShadow);
+    setCtrlText("buttonShadowValue", d.buttonShadow + "px");
+
+    setRadioUI("selectBackgroundType", d.backgroundType || "default", "bgUploadContainer");
+    setCtrl("bgUrlInput", d.backgroundImage || "");
+    setBgPreview("bgImagePreview", d.backgroundImage);
+
+    setRadioUI("selectButtonBgType", d.buttonBgType || "default", "btnBgUploadContainer");
+    const btnBgColorBoxUI = document.getElementById("btnBgColorContainer");
+    if (btnBgColorBoxUI) btnBgColorBoxUI.style.display = (d.buttonBgType === "color") ? "block" : "none";
+    setCtrl("btnBgUrlInput", d.buttonBgImage || "");
+    setBgPreview("btnBgImagePreview", d.buttonBgImage);
+
+    setRadioUI("selectCoverType", d.coverType || "default", "coverUploadContainer");
+    setCtrl("coverUrlInput", d.coverImage || "");
+    setBgPreview("coverImagePreview", d.coverImage);
+
+    setRadioUI("selectLogoType", d.logoType || "default", "logoUploadContainer");
+    setCtrl("customLogoUrlInput", d.logoImage || "");
+    setBgPreview("logoImagePreview", d.logoImage);
+
+    setOptionUI("selectIconSize", d.iconSize || "medium");
+    setOptionUI("selectIconPosition", d.iconPosition || "right");
+    setOptionUI("selectIconShape", d.iconShape || "square");
+
+    initRanges();
+}
+
+function loadCustomerDesign(code) {
+    if (!code) return;
+    currentLoadedCode = code;
+
+    const parentDb = getParentDb();
+    if (!parentDb) return;
+
+    parentDb.ref("customers/" + code + "/design").once("value").then(snapshot => {
+        const design = snapshot.val();
+        // لو العميل ملوش تصميم محفوظ نرجع للقيم الافتراضية بدل بيانات العميل السابق
+        designData = Object.assign({}, DEFAULT_DESIGN, design || {});
+        applyDesignToControls(designData);
+        if (design) sendDesignToPreview();
+    }).catch(err => console.log("Load design error:", err));
+}
+
+window.onload = function(){
+    initRanges();
+    syncWithAdmin();
+};
+</script>
+
+</body>
+</html>
