@@ -194,6 +194,14 @@ font-weight:bold;
 text-shadow:0 2px 5px rgba(0,0,0,.5);
 }
 
+/* نص الحقوق لما يبقى عليه لينك: شكله زي ما هو بالظبط، بس بيتفتح */
+.footer a.footer-link{
+color:inherit;
+text-decoration:none;
+font:inherit;
+text-shadow:inherit;
+}
+
 /* عداد فتح الكارت: نوتش صغيرة تحت الوصف */
 .views-count{
 display:none;
@@ -1021,9 +1029,24 @@ db.ref("customers/" + id).once("value")
         if (setSafeLink(el, data.wecash)) el.style.display = "flex";
     }
 
-    /* معالجة عرض نص الحقوق */
-    document.getElementById("footerText").textContent = 
-        (data.footer && data.footer.trim() !== "") ? data.footer : "جميع الحقوق محفوظة ✓";
+    /* معالجة عرض نص الحقوق — ولو فيه لينك يبقى زرار */
+    const footerEl = document.getElementById("footerText");
+    const footerTxt = (data.footer && data.footer.trim() !== "") ? data.footer : "جميع الحقوق محفوظة ✓";
+    const footerUrl = normalizeLink(data.footerLink);
+    if (footerEl) {
+        if (footerUrl) {
+            footerEl.textContent = "";
+            const fLink = document.createElement("a");
+            fLink.className = "footer-link";
+            fLink.href = footerUrl;
+            fLink.target = "_blank";
+            fLink.rel = "noopener";
+            fLink.textContent = footerTxt;
+            footerEl.appendChild(fLink);
+        } else {
+            footerEl.textContent = footerTxt;
+        }
+    }
 
     /* الأزرار الإضافية — قبل التصميم عشان تاخد نفس التنسيق */
     renderCustomButtons(data.customButtons);
